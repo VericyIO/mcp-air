@@ -6,7 +6,7 @@ import type { IntegratorApiClient } from '../src/client/integrator-api.js'
 import { createAirMcpServer } from '../src/server.js'
 
 describe('air_get_assessment_summary', () => {
-  it('returns the tier, the matched criteria names, and the first five risks', async () => {
+  it('returns the tier, the matched criteria names, the first five risks, and compact harms', async () => {
     const risks = Array.from({ length: 6 }, (_, index) => ({
       riskId: `risk_${index}`,
       riskTitle: `Title ${index}`,
@@ -43,6 +43,43 @@ describe('air_get_assessment_summary', () => {
         tierRationale: { text: 'long rationale', articlePageUrl: 'https://example', methodVersion: 'v1' },
       },
       riskRegister: risks,
+      harms: {
+        industries: [
+          { nodeId: 'IND.FIN.CREDIT', name: 'Lending & Credit Underwriting', affectedParties: 'x' },
+        ],
+        publicCasesTotalUsd: 2_500_000,
+        groups: [
+          {
+            category: 'bias_discrimination',
+            riskIds: ['risk_0', 'risk_1'],
+            harms: [{ harmId: 'IND.FIN.CREDIT#1', nodeId: 'IND.FIN.CREDIT', industryName: 'Lending', statement: 'Biased model denies loans' }],
+            publicCase: {
+              caseId: 'AIR-LC-0452',
+              caseName: 'Massachusetts v. Earnest',
+              courtOrAgency: 'Massachusetts AG',
+              country: 'US',
+              year: 2025,
+              aiInvolved: 'yes',
+              aiAnalog: null,
+              harmCategory: 'bias_discrimination',
+              valueUsd: 2_500_000,
+              valueBasis: 'settlement',
+              amountStatus: 'paid',
+              confidence: 'high',
+              outcomeSummary: 'not in the summary',
+              sourceUrl: 'https://example.test/earnest',
+            },
+            otherCaseCount: 5,
+          },
+          {
+            category: 'transparency_accountability',
+            riskIds: ['risk_2'],
+            harms: [{ harmId: 'IND.FIN.CREDIT#2', nodeId: 'IND.FIN.CREDIT', industryName: 'Lending', statement: 'Opaque model gives no reasons' }],
+            publicCase: null,
+            otherCaseCount: 0,
+          },
+        ],
+      },
     })
     const api = { getAssessmentReport } as unknown as IntegratorApiClient
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
@@ -118,6 +155,36 @@ describe('air_get_assessment_summary', () => {
           riskStatement: 'Why 4',
         },
       ],
+      harms: {
+        industries: ['Lending & Credit Underwriting'],
+        paidInSimilarAiCasesUsd: 2_500_000,
+        groups: [
+          {
+            category: 'bias_discrimination',
+            riskCount: 2,
+            harms: ['Biased model denies loans'],
+            publicCase: {
+              caseName: 'Massachusetts v. Earnest',
+              year: 2025,
+              courtOrAgency: 'Massachusetts AG',
+              country: 'US',
+              aiInvolved: 'yes',
+              valueUsd: 2_500_000,
+              valueBasis: 'settlement',
+              amountStatus: 'paid',
+              sourceUrl: 'https://example.test/earnest',
+            },
+            otherCaseCount: 5,
+          },
+          {
+            category: 'transparency_accountability',
+            riskCount: 1,
+            harms: ['Opaque model gives no reasons'],
+            publicCase: null,
+            otherCaseCount: 0,
+          },
+        ],
+      },
       watchlistCount: 0,
       clearedThemesCount: 0,
       cannotEvaluateThemesCount: 0,

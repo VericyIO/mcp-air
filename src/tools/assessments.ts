@@ -5,6 +5,7 @@ import type { IntegratorApiClient } from '../client/integrator-api.js'
 import {
   MCP_AIR_LIST_OPEN_FACTS_DESCRIPTION,
   MCP_AIR_MAX_TOOL_RESULT_CHARS,
+  MCP_AIR_SUMMARY_HARMS_SENTENCE,
   MCP_AIR_SUMMARY_TIER_SENTENCE,
   MCP_AIR_SUMMARY_TOP_RISKS,
   MCP_AIR_SUMMARY_TOP_RISKS_SENTENCE,
@@ -40,6 +41,7 @@ const REPORT_SECTIONS = [
   'lensViews',
   'euAiActTier',
   'euAiActFacts',
+  'harms',
   'projectDecisions',
   'changesSincePrevious',
   'evidenceAppendix',
@@ -144,6 +146,51 @@ const compactTopRisk = (item: unknown) => {
   }
 }
 
+const recordList = (value: unknown, label: string): ReadonlyArray<Record<string, unknown>> => {
+  if (!Array.isArray(value) || !value.every(isRecord)) {
+    throw new Error(`${label} is not a list of objects`)
+  }
+  return value
+}
+
+const compactPublicCase = (raw: unknown) => {
+  if (raw === null) {
+    return null
+  }
+  if (!isRecord(raw)) {
+    throw new Error('harms group publicCase is not an object')
+  }
+  return {
+    caseName: raw.caseName,
+    year: raw.year,
+    courtOrAgency: raw.courtOrAgency,
+    country: raw.country,
+    aiInvolved: raw.aiInvolved,
+    valueUsd: raw.valueUsd,
+    valueBasis: raw.valueBasis,
+    amountStatus: raw.amountStatus,
+    sourceUrl: raw.sourceUrl,
+  }
+}
+
+/** Harm types with their statements and one public case each; risk ids and case summaries left out. */
+const compactHarms = (raw: unknown) => {
+  if (!isRecord(raw)) {
+    return raw
+  }
+  return {
+    industries: recordList(raw.industries, 'harms.industries').map((industry) => industry.name),
+    paidInSimilarAiCasesUsd: raw.publicCasesTotalUsd,
+    groups: recordList(raw.groups, 'harms.groups').map((group) => ({
+      category: group.category,
+      riskCount: Array.isArray(group.riskIds) ? group.riskIds.length : 0,
+      harms: recordList(group.harms, 'harms group harms').map((harm) => harm.statement),
+      publicCase: compactPublicCase(group.publicCase),
+      otherCaseCount: group.otherCaseCount,
+    })),
+  }
+}
+
 const compactTopRisks = (riskRegister: unknown) => {
   if (!Array.isArray(riskRegister)) {
     return []
@@ -161,6 +208,7 @@ const buildAssessmentSummary = (report: Record<string, unknown>) => ({
   systemProfile: report.systemProfile,
   riskRegisterCount: Array.isArray(report.riskRegister) ? report.riskRegister.length : 0,
   topRisks: compactTopRisks(report.riskRegister),
+  harms: compactHarms(report.harms),
   watchlistCount: Array.isArray(report.watchlist) ? report.watchlist.length : 0,
   clearedThemesCount: Array.isArray(report.clearedThemes) ? report.clearedThemes.length : 0,
   cannotEvaluateThemesCount: Array.isArray(report.cannotEvaluateThemes)
@@ -305,7 +353,7 @@ export const registerAssessmentTools = (server: McpServer, api: IntegratorApiCli
     {
       title: MCP_AIR_TOOL_TITLES.air_get_assessment_summary,
       description:
-        `Fetch a slim AIR Scan report summary without the full risk/evidence payload: overview, quality, ${MCP_AIR_SUMMARY_TIER_SENTENCE}, section counts, the saved project choices (projectDecisions, each with posture and, when it came back, cameBackBecause), and changesSincePrevious — each checklist item that closed, is still open, is new, was newly judged, came back, or could not be judged since the previous completed scan, plus inputs: the documents added, removed, or changed in content (a re-upload of the same text is unchanged). Read those labels as given; do not work out the match yourself. Prefer this over air_get_assessment_report for triage. ${MCP_AIR_SUMMARY_TOP_RISKS_SENTENCE} Requires assessments:read.`,
+        `Fetch a slim AIR Scan report summary without the full risk/evidence payload: overview, quality, ${MCP_AIR_SUMMARY_TIER_SENTENCE}, section counts, the saved project choices (projectDecisions, each with posture and, when it came back, cameBackBecause), and changesSincePrevious — each checklist item that closed, is still open, is new, was newly judged, came back, or could not be judged since the previous completed scan, plus inputs: the documents added, removed, or changed in content (a re-upload of the same text is unchanged). Read those labels as given; do not work out the match yourself. Prefer this over air_get_assessment_report for triage. ${MCP_AIR_SUMMARY_TOP_RISKS_SENTENCE} ${MCP_AIR_SUMMARY_HARMS_SENTENCE} Requires assessments:read.`,
       inputSchema: { assessmentPid: z.string() },
       annotations: { ...readOnly, title: MCP_AIR_TOOL_TITLES.air_get_assessment_summary },
     },

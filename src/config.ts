@@ -155,6 +155,9 @@ export const MCP_AIR_UPLOAD_DOCUMENT_DESCRIPTION =
 export const MCP_AIR_SUMMARY_TIER_SENTENCE =
   'the EU AI Act tier (value, name, description, and final: true when no open question can change it) with the names of the matched criteria' as const
 
+export const MCP_AIR_SUMMARY_HARMS_SENTENCE =
+  "harms lists the harm types this system's risks can lead to in the domain's industries: the harm statements, how many risks lead there, and one public case with its amount. aiInvolved is \"yes\" for an AI case, \"partial\" for an automated-system case and \"no\" for a comparable case; amountStatus is \"paid\", \"pending\" (appeal, open, suspended or not final) or \"claimed\". paidInSimilarAiCasesUsd adds up only fully AI cases with a paid amount. Call it \"paid in similar AI cases\": it is not a loss forecast or money saved, and the other cases are context only. When industries is empty, tell the person to choose the domain's industries in AIR to see harms." as const
+
 export const MCP_AIR_SUMMARY_TOP_RISKS_SENTENCE =
   'topRisks lists the first few risk-register items in short form; fetch the riskRegister section of air_get_assessment_report for the full list.' as const
 
