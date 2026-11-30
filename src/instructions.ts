@@ -16,4 +16,4 @@ How AIR works, when the person asks:
 
 Links: project and domain results have webUrl; AIR Scan results have reportUrl. Give the person these links. Never build an AIR URL yourself.
 
-Edits: air_create_project also changes a project's name or description and renames a domain. Slugs and links stay the same.`
+Edits: air_create_project also changes a project's name or description and renames a domain. Slugs and links stay the same. Industries: air_set_domain_industries tags a domain with industries from air_list_industries, so its reports show harms and public cases.`

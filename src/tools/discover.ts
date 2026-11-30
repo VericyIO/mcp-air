@@ -229,6 +229,61 @@ export const registerDiscoverTools = (
   );
 
   server.registerTool(
+    "air_list_industries",
+    {
+      title: MCP_AIR_TOOL_TITLES.air_list_industries,
+      description:
+        "List the industry taxonomy: industries (level 1) and their business functions (level 2), plus cross-industry functions such as customer service or hiring. Use the nodeId values with air_set_domain_industries. Pick the most specific nodes that match what the domain does.",
+      inputSchema: {},
+      annotations: { ...readOnly, title: MCP_AIR_TOOL_TITLES.air_list_industries },
+    },
+    async () => {
+      try {
+        const nodes = await api.listIndustries();
+        return toolJsonResult(
+          nodes.map((node) => ({
+            nodeId: node.nodeId,
+            parentNodeId: node.parentNodeId,
+            level: node.level,
+            name: node.name,
+          })),
+        );
+      } catch (error) {
+        return toolErrorResult(error, "air_list_industries");
+      }
+    },
+  );
+
+  server.registerTool(
+    "air_set_domain_industries",
+    {
+      title: MCP_AIR_TOOL_TITLES.air_set_domain_industries,
+      description:
+        "Read or set the industries a domain serves. Reports use them to show the harms a system's risks can cause and the public cases that priced them. Omit nodeIds to read the current industries with their harms. Pass nodeIds (up to 5, from air_list_industries) to replace them; an empty list clears them. Existing reports show the change the next time they are read, with no new scan. Reading requires domains:read; setting requires domains:write (fullPipeline preset).",
+      inputSchema: {
+        domainPid: z.string().describe("Domain pid from air_list_domains"),
+        nodeIds: z
+          .array(z.string())
+          .max(5)
+          .optional()
+          .describe("Industry node ids to set; omit to read"),
+      },
+      annotations: { ...writeHint, title: MCP_AIR_TOOL_TITLES.air_set_domain_industries },
+    },
+    async ({ domainPid, nodeIds }) => {
+      try {
+        return toolJsonResult(
+          nodeIds === undefined
+            ? await api.listDomainIndustries(domainPid)
+            : await api.setDomainIndustries(domainPid, nodeIds),
+        );
+      } catch (error) {
+        return toolErrorResult(error, "air_set_domain_industries");
+      }
+    },
+  );
+
+  server.registerTool(
     "air_search",
     {
       title: MCP_AIR_TOOL_TITLES.air_search,

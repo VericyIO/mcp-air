@@ -119,6 +119,8 @@ const scopeHints: Readonly<Record<string, string>> = {
   air_list_projects: `Requires scopes: ${MCP_INTEGRATOR_API_KEY_SCOPE_DOMAINS_READ}, ${MCP_INTEGRATOR_API_KEY_SCOPE_PROJECTS_READ}`,
   air_get_project: `Requires scopes: ${MCP_INTEGRATOR_API_KEY_SCOPE_DOMAINS_READ}, ${MCP_INTEGRATOR_API_KEY_SCOPE_PROJECTS_READ}`,
   air_create_project: `Requires scope: ${MCP_INTEGRATOR_API_KEY_SCOPE_DOMAINS_WRITE} (fullPipeline preset)`,
+  air_list_industries: 'Requires a signed-in AIR account or API key',
+  air_set_domain_industries: `Reading requires ${MCP_INTEGRATOR_API_KEY_SCOPE_DOMAINS_READ}; setting requires ${MCP_INTEGRATOR_API_KEY_SCOPE_DOMAINS_WRITE} (fullPipeline preset)`,
   air_search: `Requires scope: ${MCP_INTEGRATOR_API_KEY_SCOPE_SEARCH_READ} (fullPipeline preset)`,
   air_list_documents: `Requires scope: ${MCP_INTEGRATOR_API_KEY_SCOPE_PROJECTS_READ}`,
   air_get_document_download_url: `Requires scope: ${MCP_INTEGRATOR_API_KEY_SCOPE_PROJECTS_READ}`,

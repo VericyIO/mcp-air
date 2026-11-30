@@ -1,5 +1,5 @@
 /** Expected MCP surface — update when adding or removing tools, resources, or prompts. */
-export const MCP_AIR_EXPECTED_TOOL_COUNT = 44 as const
+export const MCP_AIR_EXPECTED_TOOL_COUNT = 46 as const
 
 export const MCP_AIR_EXPECTED_RESOURCE_TEMPLATE_COUNT = 3 as const
 
@@ -14,6 +14,8 @@ export const MCP_AIR_EXPECTED_TOOL_NAMES = [
   'air_list_projects',
   'air_get_project',
   'air_create_project',
+  'air_list_industries',
+  'air_set_domain_industries',
   'air_search',
   'air_list_documents',
   'air_get_document_download_url',
@@ -65,7 +67,7 @@ export const MCP_AIR_STDIO_SESSION_TOOL_NAMES = [
   'air_sign_out',
 ] as const satisfies ReadonlyArray<string>
 
-export const MCP_AIR_STDIO_SESSION_TOOL_COUNT = 45 as const
+export const MCP_AIR_STDIO_SESSION_TOOL_COUNT = 47 as const
 
 export const MCP_AIR_EXPECTED_PROMPT_NAMES = [
   'run-assessment-workflow',
