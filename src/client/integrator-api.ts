@@ -5,7 +5,7 @@ import { MCP_AIR_REQUEST_TIMEOUT_MS } from '../config.js'
 import { IntegratorApiError } from '../errors.js'
 
 type RequestOptions = {
-  readonly method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  readonly method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   readonly body?: unknown
   readonly query?: Record<string, string | number | boolean | undefined>
 }
@@ -128,6 +128,23 @@ export class IntegratorApiClient {
       method: 'PATCH',
       body: { name },
     })
+  }
+
+  listIndustries() {
+    return this.request<ReadonlyArray<Record<string, unknown>>>('/industries/')
+  }
+
+  listDomainIndustries(domainPid: string) {
+    return this.request<ReadonlyArray<Record<string, unknown>>>(
+      `/domains/${encodeURIComponent(domainPid)}/industries`,
+    )
+  }
+
+  setDomainIndustries(domainPid: string, nodeIds: ReadonlyArray<string>) {
+    return this.request<ReadonlyArray<Record<string, unknown>>>(
+      `/domains/${encodeURIComponent(domainPid)}/industries`,
+      { method: 'PUT', body: { nodeIds } },
+    )
   }
 
   lookupDomain(orgSlug: string, domainSlug: string) {

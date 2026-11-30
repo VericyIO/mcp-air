@@ -134,7 +134,7 @@ export const requestNeedsAuthentication = (body: unknown): boolean => {
   return messageNeedsAuth(body as JsonRpcLike)
 }
 
-export const MCP_AIR_REMOTE_TOOL_COUNT = 42 as const
+export const MCP_AIR_REMOTE_TOOL_COUNT = 44 as const
 
 /**
  * Remote surface. Drops the two tools hosted Claude clients cannot drive:
@@ -147,6 +147,8 @@ export const MCP_AIR_REMOTE_TOOL_NAMES = [
   'air_list_projects',
   'air_get_project',
   'air_create_project',
+  'air_list_industries',
+  'air_set_domain_industries',
   'air_search',
   'air_list_documents',
   'air_get_document_download_url',
