@@ -34,6 +34,7 @@ const REPORT_SECTIONS = [
   'watchlist',
   'clearedThemes',
   'cannotEvaluateThemes',
+  'controls',
   'controlMatrix',
   'overlays',
   'controlEvidence',
@@ -265,7 +266,7 @@ export const registerAssessmentTools = (server: McpServer, api: IntegratorApiCli
     {
       title: MCP_AIR_TOOL_TITLES.air_get_assessment_report,
       description:
-        'Fetch the structured risk report for a completed AIR Scan. Omit section to get the whole report; if it is too large for one response you get a section index instead — each section with its size and item count — so you can pull the parts you need. Pass section for one slice, and offset/limit to page through a list section such as riskRegister or evidenceAppendix. Requires assessments:read.',
+        'Fetch the structured risk report for a completed AIR Scan. Omit section to get the whole report; if it is too large for one response you get a section index instead — each section with its size and item count — so you can pull the parts you need. Pass section for one slice, and offset/limit to page through a list section such as riskRegister or evidenceAppendix. The controls section lists every control the scan judged, once each, with its status (not_applicable ones included, with the reason); controlMatrix, overlays and controlEvidence cover only the risks on the register. Requires assessments:read.',
       inputSchema: {
         assessmentPid: z.string(),
         section: z
